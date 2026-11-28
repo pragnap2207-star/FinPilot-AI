@@ -73,3 +73,28 @@ npm run dev
 ```
 
 Open `http://localhost:3000` in your browser.
+
+---
+
+## Deploying to Google Cloud Run (Single Service)
+
+FinPilot AI is packaged with a multi-stage [Dockerfile](Dockerfile) that builds the React frontend and serves both the API (`/health`, `/api/assistant`) and the production SPA from FastAPI on `0.0.0.0:${PORT:-8080}`.
+
+1. Authenticate and set your Google Cloud project:
+
+```bash
+gcloud auth login
+gcloud config set project YOUR_GCP_PROJECT_ID
+```
+
+2. Deploy directly from source (Cloud Build + Cloud Run), passing `GEMINI_API_KEY` as a runtime environment variable (never hardcoded in the image):
+
+```bash
+gcloud run deploy finpilot-ai \
+  --source . \
+  --region asia-south1 \
+  --allow-unauthenticated \
+  --set-env-vars "GEMINI_API_KEY=your-actual-gemini-api-key,GEMINI_MODEL=gemini-3.5-flash-lite"
+```
+
+> **Production tip:** For stricter secret management, store `GEMINI_API_KEY` in Google Cloud Secret Manager and pass `--set-secrets="GEMINI_API_KEY=GEMINI_API_KEY:latest"` instead of `--set-env-vars`.
